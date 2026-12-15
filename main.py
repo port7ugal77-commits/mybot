@@ -1,12 +1,18 @@
-from flask import Flask
+import os
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
-app = Flask(__name__)
-@app.route('/')
-def home():
-    return "Bot is alive!"
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is alive!")
+    def log_message(self, *args):
+        pass
 def run_web():
-    app.run(host='0.0.0.0', port=int(os.environ.get("PORT", 10000)))
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(('0.0.0.0', port), Handler).serve_forever()
 Thread(target=run_web, daemon=True).start()
+
 
 import subprocess
 import sys
