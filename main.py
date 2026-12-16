@@ -1,6 +1,7 @@
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -8,9 +9,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(b"Bot is alive!")
     def log_message(self, *args):
         pass
+
 def run_web():
-    port = int(os.environ.get("PORT", 10000))
-    HTTPServer(('0.0.0.0', port), Handler).serve_forever()
+    try:
+        port = int(os.environ.get("PORT", 10000))
+        print(f"WEB SERVER STARTED ON PORT {port}", flush=True)
+        HTTPServer(('0.0.0.0', port), Handler).serve_forever()
+    except Exception as e:
+        print(f"WEB SERVER ERROR: {e}", flush=True)
+
 Thread(target=run_web, daemon=True).start()
 
 
