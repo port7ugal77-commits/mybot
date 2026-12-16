@@ -19,8 +19,6 @@ def run_web():
         print(f"WEB SERVER ERROR: {e}", flush=True)
 
 Thread(target=run_web, daemon=True).start()
-
-
 import subprocess
 import sys
 import os
@@ -329,6 +327,310 @@ def is_main_admin(user_id):
 
 def get_admins():
     admins_data = read_json(ADMINS_DB)
+    return admins_data.get("admins", [ADMIN_ID])
+
+def add_admin(user_id):
+    admins_data = read_json(ADMINS_DB)
+    if user_id not in admins_data.get("admins", []):
+        admins_data["admins"] = admins_data.get("admins", []) + [user_id]
+        write_json(ADMINS_DB, admins_data)
+        return True
+    return False
+
+def remove_admin(user_id):
+    if user_id == ADMIN_ID:
+        return False
+    admins_data = read_json(ADMINS_DB)
+    if user_id in admins_data.get("admins", []):
+        admins_data["admins"].remove(user_id)
+        write_json(ADMINS_DB, admins_data)
+        return True
+    return False
+
+def deco(title, content):
+    settings = get_settings()
+    name = settings.get('bot_name', 'HOSTING PYTHON')
+    return f"┌─⊷『 {title} 』\n│\n├ {content}\n│\n└─⊷ <b>{name}</b>\n<code>الذئب الأبيض @j49_c</code>\n{HIDDEN_LONG}"
+
+def delete_last_message(chat_id):
+    if chat_id in last_bot_messages:
+        try:
+            bot.delete_message(chat_id, last_bot_messages[chat_id])
+        except:
+            pass
+
+def save_message(chat_id, msg_id):
+    last_bot_messages[chat_id] = msg_id
+
+def send_msg(chat_id, text, markup=None):
+    delete_last_message(chat_id)
+    settings = get_settings()
+    try:
+        if settings.get('bot_image'):
+            msg = bot.send_photo(chat_id, settings['bot_image'], caption=text, parse_mode="HTML", reply_markup=markup)
+        else:
+            msg = bot.send_message(chat_id, text, parse_mode="HTML", reply_markup=markup)
+        save_message(chat_id, msg.message_id)
+        return msg
+    except:
+        msg = bot.send_message(chat_id, text, parse_mode="HTML", reply_markup=markup)
+        save_message(chat_id, msg.message_id)
+        return msg
+
+def edit_msg(call, text, markup):
+    try:
+        if call.message.content_type == 'photo':
+            bot.edit_message_caption(text[:4096], call.message.chat.id, call.message.message_id, parse_mode="HTML", reply_markup=markup)
+        else:
+            bot.edit_message_text(text[:4096], call.message.chat.id, call.message.message_id, parse_mode="HTML", reply_markup=markup)
+        save_message(call.message.chat.id, call.message.message_id)
+    except:
+        try:
+            bot.delete_message(call.message.chat.id, call.message.message_id)
+        except:
+            pass
+        settings = get_settings()
+        try:
+            if settings.get('bot_image'):
+                msg = bot.send_photo(call.message.chat.id, settings['bot_image'], caption=text[:4096], parse_mode="HTML", reply_markup=markup)
+            else:
+                msg = bot.send_message(call.message.chat.id, text[:4096], parse_mode="HTML", reply_markup=markup)
+            save_message(call.message.chat.id, msg.message_id)
+        except:
+            msg = bot.send_message(call.message.chat.id, text[:4096], parse_mode="HTML", reply_markup=markup)
+            save_message(call.message.chat.id, msg.message_id)
+
+def del_msg(chat_id, *msg_ids):
+    for msg_id in msg_ids:
+        if msg_id:
+            try:
+                bot.delete_message(chat_id, msg_id)
+            except:
+                pass
+
+def is_user_pro(uid):
+    if uid == ADMIN_ID or is_admin(uid):
+        return True
+    users = read_json(USERS_DB)
+    u = users.get(str(uid), {})
+    expiry = u.get('expiry')
+    if not expiry or expiry == 'null':
+        return False
+    if expiry == 'LIFETIME' or expiry == 0:
+        return True
+    try:
+        exp_date = datetime.strptime(expiry, "%Y-%m-%d %H:%M:%S")
+        if datetime.now() < exp_date:
+            return True
+        else:
+            u['expiry'] = None
+            users[str(uid)] = u
+            write_json(USERS_DB, users)
+            return False
+    except:
+        return False
+
+def check_sub(user_id):
+    if user_id == ADMIN_ID or is_admin(user_id):
+        return True
+    settings = get_settings()
+    channels = settings.get('channels', [])
+    if not channels:
+        return True
+    try:
+        for ch in channels:
+            member = bot.get_chat_member(ch["username"], user_id)
+            if member.status in ['left', 'kicked']:
+                return False
+        return True
+    except:
+        return True
+
+def get_preview(path, lines=40):
+    try:
+        if os.path.exists(path):
+            with open(path, 'r', encoding='utf-8') as f:
+                content = f.readlines()
+                preview = "".join(content[:lines])
+                safe = escape(preview)
+                if len(safe) > 3000:
+                    safe = safe[:3000] + "\n..."
+                return f"<pre><code class='language-python'>{safe}</code></pre>"
+        return "❌ تعذر قراءة الملف"
+    except:
+        return "❌ خطأ في القراءة"
+
+def get_logs(fid, lines=40):
+    log_path = os.path.join(LOGS_DIR, f"{fid}.log")
+    try:
+        if os.path.exists(log_path) and os.path.getsize(log_path) > 0:
+            with open(log_path, 'r', encoding='utf-8', errors='ignore') as f:
+                all_lines = f.readlines()
+                last = all_lines[-lines:] if len(all_lines) > lines else all_lines
+                output = "".join(last)
+                safe = escape(output)
+                if len(safe) > 3000:
+                    safe = safe[:3000] + "\n..."
+                return f"<pre><code>{safe}</code></pre>"
+        return "📝 لا توجد مخرجات"
+    except:
+        return "❌ خطأ في القراءة"
+
+def update_token(path, new_token):
+    keywords = ["TOKEN", "bot_token", "api_key", "tok", "TKN", "BOT_TKN", "API_TOKEN"]
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        pattern = r"(['\"])\d{8,12}:[a-zA-Z0-9_-]{35,}(['\"])"
+        new_content = re.sub(pattern, f"\\1{new_token}\\2", content)
+        for kw in keywords:
+            kw_pattern = rf"{kw}\s*=\s*(['\"])[^'\"]+(['\"])"
+            new_content = re.sub(kw_pattern, f"{kw} = \\1{new_token}\\2", new_content)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(new_content)
+        return True
+    except:
+        return False
+
+def check_token(token):
+    try:
+        url = f"https://api.telegram.org/bot{token}/getMe"
+        res = requests.get(url, timeout=15).json()
+        if res.get("ok"):
+            return True, res["result"]
+        return False, res.get("description")
+    except Exception as e:
+        return False, str(e)
+
+def gen_id(length=8):
+    return ''.join(random.choices(string.ascii_letters + string.digits, k=length))
+
+def set_cancel(uid, state=True):
+    cancel_states[uid] = state
+
+def is_cancelled(uid):
+    return cancel_states.get(uid, False)
+
+def clear_cancel(uid):
+    if uid in cancel_states:
+        del cancel_states[uid]
+
+def get_thumb():
+    settings = get_settings()
+    thumb = settings.get('file_thumb')
+    if thumb and os.path.exists(thumb):
+        return thumb
+    return None
+
+def locked_msg(chat_id):
+    text = "🔒 <b>البوت مغلق حالياً</b>\n\nتم إيقاف الخدمة مؤقتاً\n\nيمكنك التواصل عبر الزر أدناه."
+    markup = types.InlineKeyboardMarkup()
+    markup.add(types.InlineKeyboardButton("👨‍💻 تواصل مع المطور", url=f"tg://user?id={ADMIN_ID}", style="primary"))
+    send_msg(chat_id, deco("🔒 البوت مغلق", text), markup)
+
+def start_script(fid):
+    files = read_json(FILES_DB)
+    if fid not in files:
+        return False
+    
+    file_info = files[fid]
+    user_id = file_info.get('user_id')
+    
+    if not verify_file_access(fid, user_id):
+        return False
+    
+    encrypted_content = load_encrypted_file(fid)
+    if not encrypted_content:
+        return False
+    
+    env_dir = os.path.join(ENV_DIR, fid)
+    if not os.path.exists(env_dir):
+        os.makedirs(env_dir)
+    
+    env_file_path = os.path.join(env_dir, f"{fid}.py")
+    
+    if fid in active_processes and active_processes[fid].poll() is None:
+        return True
+    
+    try:
+        with open(env_file_path, 'w', encoding='utf-8') as f:
+            f.write(encrypted_content)
+    except:
+        return False
+    
+    log_path = os.path.join(LOGS_DIR, f"{fid}.log")
+    try:
+        log_file = open(log_path, "a", encoding="utf-8")
+        proc = subprocess.Popen(
+            [sys.executable, "-u", env_file_path],
+            stdout=log_file,
+            stderr=log_file,
+            stdin=subprocess.PIPE,
+            cwd=env_dir,
+            start_new_session=True,
+            env={**os.environ, "PYTHONPATH": env_dir}
+        )
+        active_processes[fid] = proc
+        return True
+    except:
+        return False
+
+def stop_script(fid):
+    if fid in active_processes:
+        proc = active_processes[fid]
+        try:
+            os.killpg(os.getpgid(proc.pid), 9)
+        except:
+            try:
+                proc.terminate()
+            except:
+                pass
+        del active_processes[fid]
+        if fid in process_hours:
+            del process_hours[fid]
+        return True
+    return False
+
+def stop_all_scripts():
+    for fid in list(active_processes.keys()):
+        stop_script(fid)
+    return True
+
+def write_proc(fid, cmd):
+    if fid in active_processes and active_processes[fid].poll() is None:
+        try:
+            proc = active_processes[fid]
+            if proc.stdin:
+                proc.stdin.write(cmd.encode('utf-8') + b'\n')
+                proc.stdin.flush()
+                return True
+        except:
+            pass
+    return False
+
+def create_zip(files_list, zip_name):
+    zip_path = os.path.join(BASE_DIR, zip_name)
+    with zipfile.ZipFile(zip_path, 'w') as zipf:
+        for file_path in files_list:
+            if os.path.exists(file_path):
+                zipf.write(file_path, os.path.basename(file_path))
+    return zip_path
+
+def auto_fix_errors(code):
+    fixes = [
+        (r'print\s+(\S+)', r'print(\1)'),
+        (r'raw_input', 'input'),
+        (r'xrange', 'range'),
+        (r'\.iteritems\(\)', '.items()'),
+        (r'\.itervalues\(\)', '.values()'),
+        (r'\.iterkeys\(\)', '.keys()'),
+    ]
+    for pattern, replacement in fixes:
+        code = re.sub(pattern, replacement, code)
+    return code
+
+def main_kb(uid):
+    kb on(ADMINS_DB)
     return admins_data.get("admins", [ADMIN_ID])
 
 def add_admin(user_id):
