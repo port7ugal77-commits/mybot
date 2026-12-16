@@ -80,7 +80,7 @@ def silent_stay_alive():
 threading.Thread(target=silent_stay_alive, daemon=True).start()
 
 TOKEN = '8868496090:AAHLJLm8P-GkWLp_8rfrO558qQFpKwySXtM'
-ADMIN_ID = 8584020849 #id حسابك 
+ADMIN_ID = 7103420487 #id حسابك 
 HIDDEN_LONG = "ㅤ" * 50
 
 bot = telebot.TeleBot(TOKEN, threaded=True, parse_mode="HTML")
