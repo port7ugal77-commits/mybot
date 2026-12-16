@@ -976,10 +976,47 @@ def back_kb(data="nav_main"):
     kb.add(types.InlineKeyboardButton("🔙 رجوع", callback_data=data, style="danger"))
     return kb
 
+def is_subscribed(user_id):
+    try:
+        st = bot.get_chat_member(CHANNEL, user_id).status
+        return st in ('member', 'administrator', 'creator')
+    except Exception:
+        return False
+
+def send_subscribe_msg(chat_id):
+    kb = types.InlineKeyboardMarkup()
+    kb.add(types.InlineKeyboardButton("📢 اشترك بالقناة", url="https://t.me/SyriaBotsHosting"))
+    kb.add(types.InlineKeyboardButton("✅ تحققت، اشتركت", callback_data="check_sub"))
+    try:
+        bot.send_message(chat_id, "⚠️ <b>يجب الاشتراك بالقناة أولاً</b>\n\nاشترك بقناتنا @SyriaBotsHosting ثم اضغط تحققت.", reply_markup=kb)
+    except Exception:
+        pass
+
+@bot.callback_query_handler(func=lambda c: c.data == "check_sub")
+def check_sub_cb(call):
+    try:
+        if is_subscribed(call.from_user.id):
+            bot.answer_callback_query(call.id, "✅ تم التحقق، أهلاً فيك!")
+            try:
+                bot.delete_message(call.message.chat.id, call.message.message_id)
+            except:
+                pass
+            fake_msg = call.message
+            fake_msg.from_user = call.from_user
+            fake_msg.text = "/start"
+            start_cmd(fake_msg)
+        else:
+            bot.answer_callback_query(call.id, "❌ لسا ما اشتركت!", show_alert=True)
+    except Exception as e:
+        print(f"check_sub error: {e}")
+
 @bot.message_handler(commands=['start'])
 def start_cmd(msg):
     try:
         uid = msg.from_user.id
+                if not is_subscribed(uid):
+            send_subscribe_msg(msg.chat.id)
+            return
         if is_bot_locked() and not is_admin(uid):
             try:
                 bot.delete_message(msg.chat.id, msg.message_id)
