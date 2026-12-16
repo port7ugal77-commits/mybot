@@ -1014,9 +1014,9 @@ def check_sub_cb(call):
 def start_cmd(msg):
     try:
         uid = msg.from_user.id
- if not is_subscribed(uid):
-            send_subscribe_msg(msg.chat.id)
-            return
+        if not is_subscribed(uid):
+                send_subscribe_msg(msg.chat.id)
+                return
         if is_bot_locked() and not is_admin(uid):
             try:
                 bot.delete_message(msg.chat.id, msg.message_id)
