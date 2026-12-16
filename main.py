@@ -630,7 +630,7 @@ def auto_fix_errors(code):
     return code
 
 def main_kb(uid):
-    kb on(ADMINS_DB)
+        admins_data = read_json(ADMINS_DB)
     return admins_data.get("admins", [ADMIN_ID])
 
 def add_admin(user_id):
