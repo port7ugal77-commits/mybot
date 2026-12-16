@@ -1,4 +1,5 @@
 import os
+CHANNEL = "@SyriaBotsHosting"
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
