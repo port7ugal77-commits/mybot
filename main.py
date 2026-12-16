@@ -631,8 +631,7 @@ def auto_fix_errors(code):
 
 def main_kb(uid):
         admins_data = read_json(ADMINS_DB)
-    return admins_data.get("admins", [ADMIN_ID])
-
+        return admins_data.get("admins", [ADMIN_ID])
 def add_admin(user_id):
     admins_data = read_json(ADMINS_DB)
     if user_id not in admins_data.get("admins", []):
