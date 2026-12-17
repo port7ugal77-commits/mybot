@@ -1003,7 +1003,7 @@ def check_sub_cb(call):
                 pass
             fake_msg = call.message
             fake_msg.from_user = call.from_user
-                fake_msg.text = "/start " + call.data.split(":", 1)[1] if ":" in call.data and call.data.split(":", 1)[1] else "/start"
+            fake_msg.text = "/start " + call.data.split(":", 1)[1] if ":" in call.data and call.data.split(":", 1)[1] else "/start"
             start_cmd(fake_msg)
         else:
             bot.answer_callback_query(call.id, "❌ لسا ما اشتركت!", show_alert=True)
@@ -1015,7 +1015,7 @@ def start_cmd(msg):
     try:
         uid = msg.from_user.id
         if not is_subscribed(uid):
-                        send_subscribe_msg(msg.chat.id, msg.text.split()[1] if len(msg.text.split()) > 1 else "")
+                send_subscribe_msg(msg.chat.id, msg.text.split()[1] if len(msg.text.split()) > 1 else "")
                 return
         if is_bot_locked() and not is_admin(uid):
             try:
