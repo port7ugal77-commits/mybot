@@ -986,7 +986,7 @@ def is_subscribed(user_id):
 def send_subscribe_msg(chat_id, ref=""):
     kb = types.InlineKeyboardMarkup()
     kb.add(types.InlineKeyboardButton("📢 اشترك بالقناة", url="https://t.me/SyriaBotsHosting"))
-        kb.add(InlineKeyboardButton("✅ تحققت من الاشتراك", callback_data=f"check_sub:{ref}"))
+    kb.add(types.InlineKeyboardButton("✅ تحققت من الاشتراك", callback_data=f"check_sub:{ref}"))
     try:
         bot.send_message(chat_id, "⚠️ <b>يجب الاشتراك بالقناة أولاً</b>\n\nاشترك بقناتنا @SyriaBotsHosting ثم اضغط تحققت.", reply_markup=kb)
     except Exception:
