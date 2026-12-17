@@ -526,7 +526,7 @@ def get_thumb():
 def locked_msg(chat_id):
     text = "🔒 <b>البوت مغلق حالياً</b>\n\nتم إيقاف الخدمة مؤقتاً\n\nيمكنك التواصل عبر الزر أدناه."
     markup = types.InlineKeyboardMarkup()
-    markup.add(types.InlineKeyboardButton("👨‍💻 تواصل مع المطور", url=f"tg://user?id={ADMIN_ID}", style="primary"))
+    markup.add(types.InlineKeyboardButton("👨‍💻 @M_171_Oتواصل مع المطور", url=f"tg://user?id={ADMIN_ID}", style="primary"))
     send_msg(chat_id, deco("🔒 البوت مغلق", text), markup)
 
 def start_script(fid):
