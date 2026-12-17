@@ -983,16 +983,16 @@ def is_subscribed(user_id):
     except Exception:
         return False
 
-def send_subscribe_msg(chat_id):
+def send_subscribe_msg(chat_id, ref=""):
     kb = types.InlineKeyboardMarkup()
     kb.add(types.InlineKeyboardButton("📢 اشترك بالقناة", url="https://t.me/SyriaBotsHosting"))
-    kb.add(types.InlineKeyboardButton("✅ تحققت، اشتركت", callback_data="check_sub"))
+        kb.add(InlineKeyboardButton("✅ تحققت من الاشتراك", callback_data=f"check_sub:{ref}"))
     try:
         bot.send_message(chat_id, "⚠️ <b>يجب الاشتراك بالقناة أولاً</b>\n\nاشترك بقناتنا @SyriaBotsHosting ثم اضغط تحققت.", reply_markup=kb)
     except Exception:
         pass
 
-@bot.callback_query_handler(func=lambda c: c.data == "check_sub")
+@bot.callback_query_handler(func=lambda c: c.data.startswith("check_sub"))
 def check_sub_cb(call):
     try:
         if is_subscribed(call.from_user.id):
@@ -1003,7 +1003,7 @@ def check_sub_cb(call):
                 pass
             fake_msg = call.message
             fake_msg.from_user = call.from_user
-            fake_msg.text = "/start"
+                fake_msg.text = "/start " + call.data.split(":", 1)[1] if ":" in call.data and call.data.split(":", 1)[1] else "/start"
             start_cmd(fake_msg)
         else:
             bot.answer_callback_query(call.id, "❌ لسا ما اشتركت!", show_alert=True)
@@ -1015,7 +1015,7 @@ def start_cmd(msg):
     try:
         uid = msg.from_user.id
         if not is_subscribed(uid):
-                send_subscribe_msg(msg.chat.id)
+                        send_subscribe_msg(msg.chat.id, msg.text.split()[1] if len(msg.text.split()) > 1 else "")
                 return
         if is_bot_locked() and not is_admin(uid):
             try:
