@@ -1247,7 +1247,7 @@ def callback(call):
             today = str(datetime.now().date())
             if u.get('last_daily') == today:
                 return bot.answer_callback_query(call.id, "❌ حصلت عليها اليوم!", show_alert=True)
-            gift = random.randint(5, 15)
+            gift = 5
             u['points'] = u.get('points', 0) + gift
             u['last_daily'] = today
             users[str(uid)] = u
