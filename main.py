@@ -654,7 +654,7 @@ def remove_admin(user_id):
 def deco(title, content):
     settings = get_settings()
     name = settings.get('bot_name', 'HOSTING PYTHON')
-    return f"┌─⊷『 {title} 』\n│\n├ {content}\n│\n└─⊷ <b>{name}</b>\n<code>الذئب الأبيض @j49_c</code>\n{HIDDEN_LONG}"
+    return f"┌─⊷『 {title} 』\n│\n├ {content}\n│\n└─⊷ <b>{name}</b>\n{HIDDEN_LONG}"
 
 def delete_last_message(chat_id):
     if chat_id in last_bot_messages:
