@@ -2730,7 +2730,7 @@ threading.Thread(target=monitor, daemon=True).start()
 init_db()
 
 print("=" * 40)
-print("HOSTING PYTHON | الذئب الأبيض @j49_c")
+print("HOSTING PYTHON")
 print("=" * 40)
 
 while True:
